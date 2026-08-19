@@ -1,0 +1,14 @@
+# Exports de terrain — ne doivent jamais partir sur GitHub :
+# ils contiennent la localisation précise de pieds d'espèce protégée.
+*.csv
+*.geojson
+*.gpx
+gentianes_kercadoret_*.json
+
+# Outillage local (chemins absolus propres à un poste)
+.claude/
+
+# Systèmes
+Thumbs.db
+desktop.ini
+.DS_Store

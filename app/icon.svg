@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#f2efe6"/>
+  <!-- tige et feuilles -->
+  <path d="M256 470 V300" stroke="#2f6b3a" stroke-width="18" stroke-linecap="round" fill="none"/>
+  <path d="M256 396 C214 386 190 358 186 326 C224 330 250 356 256 396 Z" fill="#3d8049"/>
+  <path d="M256 356 C298 346 322 318 326 286 C288 290 262 316 256 356 Z" fill="#3d8049"/>
+  <!-- corolle en trompette, 5 lobes -->
+  <g transform="translate(256 214)">
+    <g fill="#3b46a6">
+      <path d="M0 -138 C34 -104 40 -60 26 -18 L-26 -18 C-40 -60 -34 -104 0 -138 Z"/>
+      <g transform="rotate(72)"><path d="M0 -138 C34 -104 40 -60 26 -18 L-26 -18 C-40 -60 -34 -104 0 -138 Z"/></g>
+      <g transform="rotate(144)"><path d="M0 -138 C34 -104 40 -60 26 -18 L-26 -18 C-40 -60 -34 -104 0 -138 Z"/></g>
+      <g transform="rotate(216)"><path d="M0 -138 C34 -104 40 -60 26 -18 L-26 -18 C-40 -60 -34 -104 0 -138 Z"/></g>
+      <g transform="rotate(288)"><path d="M0 -138 C34 -104 40 -60 26 -18 L-26 -18 C-40 -60 -34 -104 0 -138 Z"/></g>
+    </g>
+    <circle r="30" fill="#2b3a8f"/>
+    <circle r="13" fill="#e8e2c8"/>
+  </g>
+</svg>
