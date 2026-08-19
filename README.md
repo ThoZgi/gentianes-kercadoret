@@ -65,30 +65,42 @@ pour du pointage pied par pied.
 
 ## 3. Installer l'appli
 
-L'appli a besoin d'être servie en **HTTPS**. Ce n'est pas pour la position — elle ne s'en
-sert pas ici — mais pour que le navigateur accepte de l'installer, de la garder hors ligne
-et de conserver les données de façon fiable. Ouvrir le fichier depuis le stockage ne suffit
-pas.
+### Adresse
 
-Le plus rapide, sans compte ni configuration :
+> ### 👉 https://thozgi.github.io/gentianes-kercadoret/app/
 
-1. Sur l'ordinateur, aller sur <https://app.netlify.com/drop>.
-2. Y glisser le dossier `app/` **en entier** (le dossier, pas les fichiers un par un).
-3. Netlify renvoie une adresse en `https://…netlify.app`.
+Servie par GitHub Pages depuis ce dépôt, en HTTPS, gratuitement et sans date d'expiration.
 
-> Pour une adresse stable dans le temps, mettre plutôt le dossier `app/` dans un dépôt
-> GitHub et activer GitHub Pages. Une URL Netlify Drop créée sans compte peut expirer.
+L'HTTPS n'est pas requis pour la position — l'appli ne s'en sert pas dans le protocole du
+§1 — mais pour que le navigateur accepte de l'installer, de la garder hors ligne et de
+conserver les données de façon fiable. Ouvrir le fichier depuis le stockage du téléphone ne
+suffirait pas.
 
 > La page publiée ne contient **aucune donnée** : ce n'est que le formulaire vide. Les
-> relevés restent dans le stockage local du téléphone.
+> relevés restent dans le stockage local du téléphone. Le `.gitignore` du dépôt exclut
+> explicitement les exports (`*.csv`, `*.geojson`, `*.gpx`) pour qu'une localisation de
+> pied ne parte jamais sur GitHub par inadvertance.
 
-Puis, sur le téléphone :
+### Sur le téléphone
 
 1. Ouvrir l'adresse dans le navigateur.
 2. Menu → **Installer l'application** / *Ajouter à l'écran d'accueil*.
 3. La lancer une fois **avec du réseau** : elle met en cache tout ce dont elle a besoin.
 
 Ensuite elle démarre et fonctionne en mode avion. Aucune permission à accorder.
+
+### Mettre l'appli à jour
+
+Modifier les fichiers de `app/`, puis :
+
+```bash
+git add -A && git commit -m "description de la modification" && git push
+```
+
+GitHub Pages reconstruit en une minute environ. Le téléphone récupère la nouvelle version au
+prochain lancement **avec du réseau** : le service worker interroge le réseau en premier pour
+la page, et ne se rabat sur le cache que hors couverture. Les relevés déjà saisis ne sont pas
+touchés par une mise à jour.
 
 **Vérifier le stockage.** Onglet **Réglages → Diagnostic → « Stockage persistant »**. Si
 c'est *accordé*, les relevés sont à l'abri d'un nettoyage automatique. Si c'est *refusé*
