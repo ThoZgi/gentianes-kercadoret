@@ -1,5 +1,5 @@
 /* Service worker – mise en cache de la coquille de l'appli pour un usage hors réseau. */
-const CACHE = 'gentiane-v1-3';
+const CACHE = 'gentiane-v1-4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {

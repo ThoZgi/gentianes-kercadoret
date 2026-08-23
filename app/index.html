@@ -369,11 +369,8 @@ h2.gen svg.i{color:var(--gen)} h2.azu svg.i{color:var(--azu)} h2.veg svg.i{color
   <!-- ═══════════ SAISIE ═══════════ -->
   <section id="tab-saisie">
     <div id="alerts"></div>
-    <h2 class="gen"><svg class="i"><use href="#i-stem"/></svg>Gentiane pneumonanthe</h2>
+    <h2 class="gen"><svg class="i"><use href="#i-flower"/></svg>Gentiane pneumonanthe</h2>
     <div class="card" id="grpGentiane"></div>
-
-    <h2 id="hFlo" class="veg"><svg class="i"><use href="#i-flower"/></svg>Floraison</h2>
-    <div class="card" id="grpFloraison"></div>
 
     <h2><svg class="i"><use href="#i-alert"/></svg>État des inflorescences</h2>
     <div class="card"><div class="seg" id="segEtat"></div></div>
@@ -524,12 +521,12 @@ h2.gen svg.i{color:var(--gen)} h2.azu svg.i{color:var(--azu)} h2.veg svg.i{color
 /* =====================================================================
    1. Configuration métier
    ===================================================================== */
+/* un point = un pied : pas de compteur de pieds, chaque point EST le pied */
 const CHAMPS = [
-  {id:'nb_pieds',    grp:'gentiane',  ic:'i-tuft',   lab:'Pieds de gentiane', sub:'1 = pied isolé ; >1 = touffe', def:1, min:1},
-  {id:'nb_fleurs',   grp:'floraison', ic:'i-flower', lab:'Fleurs', sub:'tous stades confondus', veg:true},
-  {id:'nb_oeufs',    grp:'azure',     ic:'i-egg',    lab:'Œufs d’azuré', sub:'Phengaris alcon — boutons et calices', big:true},
+  {id:'nb_fleurs',   grp:'gentiane', ic:'i-flower', lab:'Fleurs', sub:'tous stades confondus'},
+  {id:'nb_oeufs',    grp:'azure',    ic:'i-egg',    lab:'Œufs d’azuré', sub:'Phengaris alcon — boutons et calices', big:true},
 ];
-const OBLIG = ['nb_pieds','nb_oeufs'];
+const OBLIG = ['nb_oeufs'];
 
 /* état simplifié à 3 niveaux : les 4 catégories initiales étaient trop fines pour être
    distinguées de manière fiable et cohérente entre observateurs sur le terrain */
@@ -695,7 +692,7 @@ function resetForm(){
 }
 
 function buildCounters(){
-  const g = {gentiane:$('grpGentiane'), floraison:$('grpFloraison'), azure:$('grpAzure')};
+  const g = {gentiane:$('grpGentiane'), azure:$('grpAzure')};
   Object.values(g).forEach(x => x.innerHTML = '');
   CHAMPS.forEach(c => {
     if(!champActif(c.id)) return;
@@ -711,8 +708,6 @@ function buildCounters(){
       '</div>';
     g[c.grp].appendChild(row);
   });
-  const flo = CHAMPS.some(c=>c.grp==='floraison' && champActif(c.id));
-  $('hFlo').hidden = !flo; $('grpFloraison').hidden = !flo;
   bindCounters(); paintValues();
 }
 
@@ -1099,11 +1094,11 @@ function refresh(){
       '<div class="leg">'+rep.map(e=>'<span><u style="background:'+e.c+'"></u>'+esc(e.l)+' <b style="color:'+e.c+'">'+e.n+'</b></span>').join('')+'</div></div>';
   }
 
-  const totPieds = sumOf('nb_pieds');
-  const oeufsParPied = totPieds > 0 ? Math.round(10*sumOf('nb_oeufs')/totPieds)/10 : 0;
+  /* un point = un pied : le nombre de points EST le nombre de pieds, et la moyenne
+     d'œufs par point est directement la moyenne d'œufs par pied. */
+  const oeufsParPied = n > 0 ? Math.round(10*sumOf('nb_oeufs')/n)/10 : 0;
   $('bilan').innerHTML = '<div class="tiles">'+
-    tile(n, 'Points saisis') +
-    tile(totPieds, 'Pieds de gentiane') +
+    tile(n, 'Pieds comptés') +
     tile(sumOf('nb_fleurs'), 'Fleurs') +
     tile(sumOf('nb_oeufs'), 'Œufs d’azuré', 'azu') +
     tile(avecOeufs + (n ? '<em>'+Math.round(100*avecOeufs/n)+' %</em>' : ''), 'Pieds avec ponte', 'azu') +
@@ -1119,7 +1114,6 @@ function refresh(){
       const gap = !isGpsMode() && prev !== null && p.n > prev + 1;
       prev = p.n;
       const parts = [];
-      if(p.nb_pieds != null)  parts.push(p.nb_pieds + ' pied' + (p.nb_pieds>1?'s':''));
       if(p.nb_fleurs != null) parts.push(p.nb_fleurs + ' fleurs');
       const oeufs = +p.nb_oeufs || 0;
       return '<div class="pt'+(gap?' gap':'')+(oeufs?' oeufs':'')+'">'+
@@ -1156,7 +1150,7 @@ function paintDiag(){
     st('Précision courante', lastPos ? fmtD(lastPos.coords.accuracy) : '—') +
     st('Hors-ligne installé', ('serviceWorker' in navigator && navigator.serviceWorker.controller) ? 'oui' : 'non') +
     st('Stockage persistant', window.__persist === true ? 'accordé' : (window.__persist === false ? 'refusé' : '—')) +
-    st('Version', '1.3');
+    st('Version', '1.4');
 }
 
 /* =====================================================================
@@ -1167,10 +1161,13 @@ const COLS = [
   ['lat','latitude'], ['lon','longitude'], ['alt','altitude_m'], ['prec','precision_m'],
   ['nfix','nb_fixes_moyennes'], ['mode','mode_acquisition'],
   ['site','site'], ['secteur','secteur'], ['obs','observateur_saisie'], ['obs_gps','observateur_gps'],
-  ['nb_pieds','nb_pieds'], ['nb_fleurs','nb_fleurs'],
-  ['etat','etat_dessechement'], ['nb_oeufs','nb_oeufs_azure'], ['oeufs_par_pied','oeufs_par_pied'],
+  ['nb_fleurs','nb_fleurs'],
+  ['etat','etat_dessechement'], ['nb_oeufs','nb_oeufs_azure'],
   ['note','note']
 ];
+/* Un point = un pied : pas de colonne nb_pieds (chaque ligne l'est), et pas de ratio
+   œufs/pied par ligne — il vaudrait toujours nb_oeufs. Ce ratio n'a de sens qu'en moyenne
+   sur plusieurs pieds ; il est calculé dans le bilan de l'appli, pas exporté par point. */
 
 /* date et heure toutes deux en heure locale : mélanger la date UTC et l'heure
    locale décalerait la date d'un jour pour toute saisie faite en soirée. */
@@ -1182,8 +1179,7 @@ function enrich(p){
   return Object.assign({}, p, {
     date: dateLoc(d),
     heure: heureLoc(d),
-    etat: p.etat ? ETAT_LAB[p.etat] : '',
-    oeufs_par_pied: (p.nb_pieds > 0) ? Math.round(1000*(+p.nb_oeufs||0)/p.nb_pieds)/1000 : ''
+    etat: p.etat ? ETAT_LAB[p.etat] : ''
   });
 }
 
@@ -1216,8 +1212,7 @@ function toGeoJSON(){
 function toGPX(){
   const wp = byN().filter(p => p.lat != null).map(p => {
     const o = enrich(p);
-    const d = [p.nb_pieds != null ? p.nb_pieds+' pieds' : '',
-               p.nb_fleurs != null ? p.nb_fleurs+' fleurs' : '',
+    const d = [p.nb_fleurs != null ? p.nb_fleurs+' fleurs' : '',
                (+p.nb_oeufs||0) + ' oeufs', o.etat].filter(Boolean).join(' | ');
     return '  <wpt lat="'+p.lat+'" lon="'+p.lon+'">'+
       (p.alt!=null ? '<ele>'+p.alt+'</ele>' : '')+
