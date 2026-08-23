@@ -526,21 +526,17 @@ h2.gen svg.i{color:var(--gen)} h2.azu svg.i{color:var(--azu)} h2.veg svg.i{color
    ===================================================================== */
 const CHAMPS = [
   {id:'nb_pieds',    grp:'gentiane',  ic:'i-tuft',   lab:'Pieds de gentiane', sub:'1 = pied isolé ; >1 = touffe', def:1, min:1},
-  {id:'nb_tiges',    grp:'gentiane',  ic:'i-stem',   lab:'Tiges (total)'},
-  {id:'nb_tiges_flo',grp:'gentiane',  ic:'i-stem',   lab:'dont tiges florifères'},
-  {id:'nb_boutons',  grp:'floraison', ic:'i-bud',    lab:'Boutons', sub:'support de ponte de l’azuré', veg:true},
-  {id:'nb_fleurs',   grp:'floraison', ic:'i-flower', lab:'Fleurs ouvertes', veg:true},
-  {id:'nb_fanees',   grp:'floraison', ic:'i-wilt',   lab:'Fleurs fanées', sub:'ou desséchées sur pied', veg:true},
-  {id:'nb_capsules', grp:'floraison', ic:'i-caps',   lab:'Capsules (fruits)', veg:true},
+  {id:'nb_fleurs',   grp:'floraison', ic:'i-flower', lab:'Fleurs', sub:'tous stades confondus', veg:true},
   {id:'nb_oeufs',    grp:'azure',     ic:'i-egg',    lab:'Œufs d’azuré', sub:'Phengaris alcon — boutons et calices', big:true},
 ];
 const OBLIG = ['nb_pieds','nb_oeufs'];
 
+/* état simplifié à 3 niveaux : les 4 catégories initiales étaient trop fines pour être
+   distinguées de manière fiable et cohérente entre observateurs sur le terrain */
 const ETATS = [
-  {v:'intact', l:'Intact',                c:'#2b7d46'},
-  {v:'debut',  l:'Début de dessèchement', c:'#c2a01c'},
-  {v:'fort',   l:'Fortement desséché',    c:'#c4701a'},
-  {v:'sec',    l:'Sec / grillé',          c:'#b0322a'},
+  {v:'intact', l:'Intact',                 c:'#2b7d46'},
+  {v:'partiel',l:'Partiellement desséché', c:'#c28a1c'},
+  {v:'sec',    l:'Sec',                    c:'#b0322a'},
 ];
 const ETAT_LAB = Object.fromEntries(ETATS.map(e=>[e.v,e.l]));
 const ETAT_COL = Object.fromEntries(ETATS.map(e=>[e.v,e.c]));
@@ -1103,15 +1099,15 @@ function refresh(){
       '<div class="leg">'+rep.map(e=>'<span><u style="background:'+e.c+'"></u>'+esc(e.l)+' <b style="color:'+e.c+'">'+e.n+'</b></span>').join('')+'</div></div>';
   }
 
+  const totPieds = sumOf('nb_pieds');
+  const oeufsParPied = totPieds > 0 ? Math.round(10*sumOf('nb_oeufs')/totPieds)/10 : 0;
   $('bilan').innerHTML = '<div class="tiles">'+
     tile(n, 'Points saisis') +
-    tile(sumOf('nb_pieds'), 'Pieds de gentiane') +
-    tile(sumOf('nb_tiges_flo'), 'Tiges florifères') +
-    tile(sumOf('nb_boutons'), 'Boutons') +
-    tile(sumOf('nb_fleurs'), 'Fleurs ouvertes') +
-    tile(sumOf('nb_fanees'), 'Fanées / desséchées') +
+    tile(totPieds, 'Pieds de gentiane') +
+    tile(sumOf('nb_fleurs'), 'Fleurs') +
     tile(sumOf('nb_oeufs'), 'Œufs d’azuré', 'azu') +
     tile(avecOeufs + (n ? '<em>'+Math.round(100*avecOeufs/n)+' %</em>' : ''), 'Pieds avec ponte', 'azu') +
+    tile(oeufsParPied, 'Œufs par pied', 'azu') +
     manqueHtml() + etatHtml + '</div>';
 
   const s = byN();
@@ -1123,9 +1119,8 @@ function refresh(){
       const gap = !isGpsMode() && prev !== null && p.n > prev + 1;
       prev = p.n;
       const parts = [];
-      if(p.nb_tiges_flo != null) parts.push(p.nb_tiges_flo + ' t. flo.');
-      if(p.nb_boutons != null)   parts.push(p.nb_boutons + ' boutons');
-      if(p.nb_fleurs != null)    parts.push(p.nb_fleurs + ' fleurs');
+      if(p.nb_pieds != null)  parts.push(p.nb_pieds + ' pied' + (p.nb_pieds>1?'s':''));
+      if(p.nb_fleurs != null) parts.push(p.nb_fleurs + ' fleurs');
       const oeufs = +p.nb_oeufs || 0;
       return '<div class="pt'+(gap?' gap':'')+(oeufs?' oeufs':'')+'">'+
         '<div class="chip num">'+esc(p.id_point)+'</div>'+
@@ -1161,7 +1156,7 @@ function paintDiag(){
     st('Précision courante', lastPos ? fmtD(lastPos.coords.accuracy) : '—') +
     st('Hors-ligne installé', ('serviceWorker' in navigator && navigator.serviceWorker.controller) ? 'oui' : 'non') +
     st('Stockage persistant', window.__persist === true ? 'accordé' : (window.__persist === false ? 'refusé' : '—')) +
-    st('Version', '1.2');
+    st('Version', '1.3');
 }
 
 /* =====================================================================
@@ -1172,10 +1167,8 @@ const COLS = [
   ['lat','latitude'], ['lon','longitude'], ['alt','altitude_m'], ['prec','precision_m'],
   ['nfix','nb_fixes_moyennes'], ['mode','mode_acquisition'],
   ['site','site'], ['secteur','secteur'], ['obs','observateur_saisie'], ['obs_gps','observateur_gps'],
-  ['nb_pieds','nb_pieds'], ['nb_tiges','nb_tiges'], ['nb_tiges_flo','nb_tiges_floriferes'],
-  ['nb_boutons','nb_boutons'], ['nb_fleurs','nb_fleurs_ouvertes'], ['nb_fanees','nb_fleurs_fanees'],
-  ['nb_capsules','nb_capsules'], ['tot_inflo','total_inflorescences'],
-  ['etat','etat_dessechement'], ['nb_oeufs','nb_oeufs_azure'], ['oeufs_par_bouton','oeufs_par_bouton'],
+  ['nb_pieds','nb_pieds'], ['nb_fleurs','nb_fleurs'],
+  ['etat','etat_dessechement'], ['nb_oeufs','nb_oeufs_azure'], ['oeufs_par_pied','oeufs_par_pied'],
   ['note','note']
 ];
 
@@ -1186,14 +1179,11 @@ const heureLoc = d => p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSecond
 
 function enrich(p){
   const d = new Date(p.t);
-  const tot = ['nb_boutons','nb_fleurs','nb_fanees','nb_capsules']
-    .reduce((a,k) => a + (p[k]==null ? 0 : +p[k]), 0);
   return Object.assign({}, p, {
     date: dateLoc(d),
     heure: heureLoc(d),
-    tot_inflo: tot,
     etat: p.etat ? ETAT_LAB[p.etat] : '',
-    oeufs_par_bouton: (p.nb_boutons > 0) ? Math.round(1000*(+p.nb_oeufs||0)/p.nb_boutons)/1000 : ''
+    oeufs_par_pied: (p.nb_pieds > 0) ? Math.round(1000*(+p.nb_oeufs||0)/p.nb_pieds)/1000 : ''
   });
 }
 
@@ -1226,8 +1216,8 @@ function toGeoJSON(){
 function toGPX(){
   const wp = byN().filter(p => p.lat != null).map(p => {
     const o = enrich(p);
-    const d = [o.nb_tiges_flo != null ? o.nb_tiges_flo+' tiges flo.' : '',
-               o.nb_boutons != null ? o.nb_boutons+' boutons' : '',
+    const d = [p.nb_pieds != null ? p.nb_pieds+' pieds' : '',
+               p.nb_fleurs != null ? p.nb_fleurs+' fleurs' : '',
                (+p.nb_oeufs||0) + ' oeufs', o.etat].filter(Boolean).join(' | ');
     return '  <wpt lat="'+p.lat+'" lon="'+p.lon+'">'+
       (p.alt!=null ? '<ele>'+p.alt+'</ele>' : '')+

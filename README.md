@@ -70,10 +70,9 @@ Reconstruction ~1 min ; le téléphone récupère au prochain lancement en ligne
 3. Vérifier le nombre de correspondances ; en cas de trou, recaler avec `horodatage_iso`.
 4. Reprojeter en **EPSG:2154**.
 
-Colonnes utiles : `nb_pieds`, `nb_tiges(_floriferes)`, `nb_boutons`, `nb_fleurs_ouvertes`,
-`nb_fleurs_fanees`, `nb_capsules`, `etat_dessechement`, `nb_oeufs_azure`,
-`oeufs_par_bouton` (calculé). Le champ état sert à distinguer un échec de floraison lié à
-la canicule d'un vrai déclin de ponte.
+Colonnes utiles : `nb_pieds`, `nb_fleurs`, `etat_dessechement` (Intact / Partiellement
+desséché / Sec), `nb_oeufs_azure`, `oeufs_par_pied` (calculé). Le champ état sert à
+distinguer un échec de floraison lié à la canicule d'un vrai déclin de ponte.
 
 ## Dépannage
 
