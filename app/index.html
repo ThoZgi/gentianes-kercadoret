@@ -490,6 +490,12 @@ h2.gen svg.i{color:var(--gen)} h2.azu svg.i{color:var(--azu)} h2.veg svg.i{color
     <h2><svg class="i"><use href="#i-alert"/></svg>Diagnostic</h2>
     <div class="card" id="diag"></div>
     <p class="hint">Si la précision reste au-dessus de 3 m, le téléphone utilise son GPS interne : la position fictive de SW Maps n'est pas active (voir le README).</p>
+
+    <h2><svg class="i"><use href="#i-trash"/></svg>Réinitialisation</h2>
+    <button class="btn danger" id="resetAll"><svg class="i"><use href="#i-trash"/></svg>Réinitialiser l'appli…</button>
+    <p class="hint">Efface les points <b>et</b> les réglages (opérateurs, préfixe, mode de travail,
+      champs affichés) — l'appli revient à son état d'installation, comme si elle changeait de
+      main ou de réserve. Exportez d'abord si besoin : c'est irréversible.</p>
   </section>
 
 </main>
@@ -1150,7 +1156,7 @@ function paintDiag(){
     st('Précision courante', lastPos ? fmtD(lastPos.coords.accuracy) : '—') +
     st('Hors-ligne installé', ('serviceWorker' in navigator && navigator.serviceWorker.controller) ? 'oui' : 'non') +
     st('Stockage persistant', window.__persist === true ? 'accordé' : (window.__persist === false ? 'refusé' : '—')) +
-    st('Version', '1.4');
+    st('Version', '1.5');
 }
 
 /* =====================================================================
@@ -1379,6 +1385,20 @@ async function boot(){
     if(!confirm('Dernière confirmation : effacement définitif.')) return;
     await idbClear(); POINTS = [];
     refresh(); paintAlerts(); drawMap(); toast('Base vidée');
+  });
+
+  /* Réinitialisation complète : points + réglages, comme au premier lancement.
+     On recharge la page plutôt que de remettre à zéro chaque variable en mémoire —
+     plus sûr, et ça repasse par le même chemin de démarrage qu'une vraie installation. */
+  $('resetAll').addEventListener('click', async () => {
+    const n = POINTS.length;
+    if(!confirm('Réinitialiser l’appli ?\n\nCeci efface '+n+' point'+(n>1?'s':'')+
+                ' ET tous les réglages (opérateurs, préfixe, mode de travail, champs '+
+                'affichés).\n\nExportez d’abord si besoin.')) return;
+    if(!confirm('Dernière confirmation : remise à zéro complète, irréversible.')) return;
+    await idbClear();
+    localStorage.removeItem(LS_SET);
+    location.reload();
   });
 
   applyWake();
